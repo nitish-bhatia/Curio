@@ -1,0 +1,6 @@
+{
+  "name": "Curio",
+  "description": "Fast, private Chromium-based web browser with built-in ad blocking, tabs, night mode, Chrome theme support, Safe Browsing protection, and bookmark widgets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

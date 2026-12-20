@@ -1,0 +1,37 @@
+<resources>
+    <string name="app_name">Curio</string>
+    <string name="omnibox_placeholder">Search or type URL</string>
+    <string name="new_tab_title">New tab</string>
+    <string name="incognito_tab_title">Incognito tab</string>
+    <string name="incognito_banner_title">You\'ve gone Incognito</string>
+    <string name="incognito_banner_body">Pages you view won\'t appear in history, cookies, or site data after you close all Incognito tabs. Ad Shield remains active.</string>
+    <string name="shield_title">Wave Shield</string>
+    <string name="shield_active">Protection active</string>
+    <string name="shield_paused">Paused for this site</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_night_mode">Enable night mode</string>
+    <string name="settings_night_mode_desc">Force web pages into low-glare dark colors with warm dimming</string>
+    <string name="settings_dark_mode">App theme mode</string>
+    <string name="settings_themes">Chrome Themes</string>
+    <string name="settings_safe_browsing">Safe Browsing</string>
+    <string name="settings_https_first">Always use secure connections</string>
+    <string name="settings_ad_blocker">Ad &amp; tracker blocker</string>
+    <string name="settings_search_engine">Search engine</string>
+    <string name="settings_widget_bookmarks">Widget bookmarks</string>
+    <string name="bookmarks_title">Bookmarks</string>
+    <string name="history_title">History</string>
+    <string name="downloads_title">Downloads</string>
+    <string name="tabs_title">Tabs</string>
+    <string name="themes_title">Chrome Themes</string>
+    <string name="themes_import_title">Import Chrome theme</string>
+    <string name="themes_import_desc">Paste a Chrome manifest.json theme snippet or choose a built-in theme palette.</string>
+    <string name="widget_name">Curio Bookmarks</string>
+    <string name="widget_description">Quick access to your selected Curio bookmarks on your home screen.</string>
+    <string name="widget_empty_hint">Open Curio → Bookmarks to pin shortcuts here.</string>
+    <string name="widget_open_browser">Search or open Curio</string>
+    <string name="widget_bookmark_icon">Website icon</string>
+    <string name="safety_warning_title">Your connection is not safe</string>
+    <string name="safety_warning_back">Back to safety</string>
+    <string name="safety_warning_proceed">Continue anyway</string>
+    <string name="find_in_page_hint">Find in page</string>
+</resources>
