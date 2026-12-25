@@ -124,6 +124,8 @@ object DefaultChromeThemes {
     const val FALL_ID = "builtin_fall"
     const val WINTER_ID = "builtin_winter"
     const val SPRING_ID = "builtin_spring"
+    const val ROMANCE_ID = "builtin_romance"
+    const val SKY_ID = "builtin_sky"
 
     val all: List<ChromeThemeEntity> = listOf(
         ChromeThemeEntity(
@@ -301,6 +303,38 @@ object DefaultChromeThemes {
             omniboxBgColor = 0xFFFCE7F0,
             omniboxTextColor = 0xFF3B1F2E,
             wallpaperResName = "img_ntp_spring_1797785017299"
+        ),
+        ChromeThemeEntity(
+            id = ROMANCE_ID,
+            name = "Romance",
+            author = "Curio Moods",
+            isBuiltIn = true,
+            isDark = true,
+            frameColor = 0xFF6B0F1A,
+            toolbarColor = 0xFFB91C1C,
+            tabTextColor = 0xFFFFF1F2,
+            ntpBackgroundColor = 0xFF4C0A14,
+            ntpTextColor = 0xFFFFF1F2,
+            accentColor = 0xFFFDA4AF,
+            omniboxBgColor = 0xFF881337,
+            omniboxTextColor = 0xFFFFF1F2,
+            wallpaperResName = "img_ntp_romance_1798205933768"
+        ),
+        ChromeThemeEntity(
+            id = SKY_ID,
+            name = "Sky",
+            author = "Curio Moods",
+            isBuiltIn = true,
+            isDark = true,
+            frameColor = 0xFF155E9E,
+            toolbarColor = 0xFF1D74C8,
+            tabTextColor = 0xFFFFFFFF,
+            ntpBackgroundColor = 0xFF0E4F8F,
+            ntpTextColor = 0xFFFFFFFF,
+            accentColor = 0xFF7DD3FC,
+            omniboxBgColor = 0xFF0F4C8A,
+            omniboxTextColor = 0xFFFFFFFF,
+            wallpaperResName = "img_ntp_sky_1798205948085"
         )
     )
 }

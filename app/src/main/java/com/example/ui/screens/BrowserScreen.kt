@@ -13,11 +13,13 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -37,8 +40,10 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -111,9 +116,11 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -127,6 +134,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
 import com.example.browser.UrlSafetyHelper
 import com.example.data.local.BookmarkEntity
 import com.example.data.local.HistoryEntity
@@ -190,14 +198,16 @@ fun NetWaveBrowserRoot(viewModel: BrowserViewModel) {
     val haptic = LocalHapticFeedback.current
 
     val activeTabAlert = sirTimLeeAlert?.takeIf { it.tabId == activeTab.id }
+    val isCurrentSiteTimExcepted = settings.isTimAlertExempt(activeTab.url)
     val sirTimLeeState = remember(
         activeTab.url,
         activeTab.isLoading,
         activeTab.securityWarning,
         activeTab.intrusionsBlocked,
-        activeTabAlert
+        activeTabAlert,
+        isCurrentSiteTimExcepted
     ) {
-        evaluateSirTimLeeState(activeTab, activeTabAlert)
+        evaluateSirTimLeeState(activeTab, activeTabAlert, isCurrentSiteTimExcepted)
     }
     val timGreetingVisible by viewModel.timGreetingVisibleThisSession.collectAsStateWithLifecycle()
     var showSirTimLeeDialog by remember { mutableStateOf(false) }
@@ -225,6 +235,7 @@ fun NetWaveBrowserRoot(viewModel: BrowserViewModel) {
         activeTabAlert != null ||
             sirTimLeeState == SirTimLeeSecurityState.UNSAFE
         ) &&
+        !isCurrentSiteTimExcepted &&
         activeTab.securityWarning == null &&
         !omniboxFocused &&
         overlay == BrowserOverlay.None &&
@@ -456,6 +467,8 @@ fun NetWaveBrowserRoot(viewModel: BrowserViewModel) {
                 onAddRule = viewModel::addAdBlockRule,
                 onToggleRule = viewModel::toggleAdBlockRule,
                 onDeleteRule = viewModel::deleteAdBlockRule,
+                onAddTimException = viewModel::addTimAlertException,
+                onRemoveTimException = viewModel::removeTimAlertException,
                 onClearBrowsingData = viewModel::clearBrowsingData,
                 onOpenThemes = { viewModel.setOverlay(BrowserOverlay.Themes) },
                 onOpenWidgetManager = { viewModel.setOverlay(BrowserOverlay.WidgetManager) },
@@ -518,6 +531,15 @@ fun NetWaveBrowserRoot(viewModel: BrowserViewModel) {
                 state = sirTimLeeState,
                 memoryUsageMb = memoryUsageMb,
                 videoCount = shortVideosWatched,
+                isSiteExcepted = isCurrentSiteTimExcepted,
+                onToggleException = {
+                    val host = com.example.data.preferences.SettingsRepository.normalizeExceptionHost(activeTab.url)
+                    if (isCurrentSiteTimExcepted) {
+                        viewModel.removeTimAlertException(host)
+                    } else {
+                        viewModel.addTimAlertException(activeTab.url)
+                    }
+                },
                 onResetVideoCount = viewModel::resetShortVideoCount,
                 onOpenSiteInfo = { viewModel.setOverlay(BrowserOverlay.SiteInfo) },
                 onCleanMemory = viewModel::quickCleanCacheAndHistory,
@@ -851,6 +873,10 @@ private fun BrowserMainScaffold(
                     onDismissSirTimLeeAlert()
                     viewModel.goBackToSafety(activeTab.id)
                 },
+                onAddException = {
+                    onDismissSirTimLeeAlert()
+                    viewModel.addTimAlertException(activeTab.url)
+                },
                 onDismiss = onDismissSirTimLeeAlert,
                 modifier = Modifier.align(
                     if (isBottomAddressBar) Alignment.BottomCenter else Alignment.TopCenter
@@ -939,36 +965,42 @@ private fun OmniboxToolbarRow(
     onShareUrl: (String) -> Unit
 ) {
     val chrome = NetWaveThemeTokens.chrome
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(58.dp)
-            .padding(start = 8.dp, end = 2.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val isCompactWidth = maxWidth < 360.dp
+        val isUltraCompact = maxWidth < 330.dp
+        val barHorizontalPadding = if (isCompactWidth) 5.dp else 8.dp
+        val omniboxInnerPadding = if (isCompactWidth) 6.dp else 10.dp
 
-        // Smart Chrome-style Omnibox
-        Surface(
+        Row(
             modifier = Modifier
-                .weight(1f)
-                .height(44.dp)
-                .clip(RoundedCornerShape(22.dp))
-                .border(
-                    width = if (omniboxFocused) 1.5.dp else 1.dp,
-                    color = if (omniboxFocused) chrome.accent else chrome.tabText.copy(alpha = 0.1f),
-                    shape = RoundedCornerShape(22.dp)
-                )
-                .clickable {
-                    if (!omniboxFocused) onFocusOmnibox()
-                },
-            color = chrome.omniboxBg
+                .fillMaxWidth()
+                .heightIn(min = 58.dp)
+                .padding(start = barHorizontalPadding, end = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
+
+            // Smart Chrome-style Omnibox
+            Surface(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .weight(1f)
+                    .heightIn(min = 44.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .border(
+                        width = if (omniboxFocused) 1.5.dp else 1.dp,
+                        color = if (omniboxFocused) chrome.accent else chrome.tabText.copy(alpha = 0.1f),
+                        shape = RoundedCornerShape(22.dp)
+                    )
+                    .clickable {
+                        if (!omniboxFocused) onFocusOmnibox()
+                    },
+                color = chrome.omniboxBg
             ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = omniboxInnerPadding, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                 Box(
                     modifier = Modifier
                         .size(30.dp)
@@ -1105,7 +1137,7 @@ private fun OmniboxToolbarRow(
                     )
 
                     val blockedTotal = activeTab.adsBlocked + activeTab.trackersBlocked
-                    if (blockedTotal > 0 && activeTab.url != UrlSafetyHelper.NEW_TAB_URL) {
+                    if (blockedTotal > 0 && activeTab.url != UrlSafetyHelper.NEW_TAB_URL && !isUltraCompact) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -1113,7 +1145,7 @@ private fun OmniboxToolbarRow(
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(SafeGreen.copy(alpha = 0.16f))
                                 .clickable { onOpenSiteInfo() }
-                                .padding(horizontal = 6.dp, vertical = 3.dp)
+                                .padding(horizontal = if (isCompactWidth) 4.dp else 6.dp, vertical = 3.dp)
                                 .testTag("omnibox_shield_count")
                         ) {
                             Icon(
@@ -1131,7 +1163,8 @@ private fun OmniboxToolbarRow(
                                     platformStyle = PlatformTextStyle(includeFontPadding = false)
                                 ),
                                 color = SafeGreen,
-                                maxLines = 1
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -1148,21 +1181,21 @@ private fun OmniboxToolbarRow(
                 )
             }
         } else {
-            Spacer(modifier = Modifier.width(5.dp))
+            Spacer(modifier = Modifier.width(if (isCompactWidth) 3.dp else 5.dp))
             // Broom icon + live memory readout pill right next to the address bar
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = chrome.omniboxBg.copy(alpha = 0.82f),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
-                    .height(38.dp)
+                    .heightIn(min = 38.dp)
                     .border(1.dp, chrome.accent.copy(alpha = if (isCleaningMemory) 0.7f else 0.28f), RoundedCornerShape(14.dp))
                     .clip(RoundedCornerShape(14.dp))
                     .clickable(enabled = !isCleaningMemory, onClick = onQuickClean)
                     .testTag("toolbar_broom_clean_button")
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 7.dp),
+                    modifier = Modifier.padding(horizontal = if (isCompactWidth) 5.dp else 7.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
@@ -1180,10 +1213,12 @@ private fun OmniboxToolbarRow(
                             modifier = Modifier.size(15.dp)
                         )
                     }
+                    val memInt = memoryUsageMb.toInt()
                     Text(
                         text = when {
-                            isCleaningMemory -> "Clean…"
-                            memoryUsageMb > 0f -> "${String.format(Locale.US, "%.1f", memoryUsageMb)} MB"
+                            isCleaningMemory -> "…"
+                            isCompactWidth && memoryUsageMb > 0f -> "${memInt}M"
+                            memoryUsageMb > 0f -> "$memInt MB"
                             else -> "Clean"
                         },
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
@@ -1280,6 +1315,7 @@ private fun OmniboxToolbarRow(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -1296,8 +1332,8 @@ private fun CurioTabBarStrip(
         modifier = Modifier
             .fillMaxWidth()
             .background(chrome.frame.copy(alpha = 0.55f))
-            .height(44.dp)
-            .padding(horizontal = 6.dp),
+            .heightIn(min = 44.dp)
+            .padding(horizontal = 6.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         LazyRow(
@@ -1325,12 +1361,21 @@ private fun CurioTabBarStrip(
                         modifier = Modifier.padding(start = 10.dp, end = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            imageVector = if (tab.isIncognito) Icons.Rounded.VisibilityOff else Icons.Rounded.Public,
-                            contentDescription = null,
-                            tint = if (selected) chrome.accent else chrome.tabText.copy(alpha = 0.55f),
-                            modifier = Modifier.size(13.dp)
-                        )
+                        if (!tab.isIncognito && tab.url == UrlSafetyHelper.NEW_TAB_URL) {
+                            Image(
+                                painter = painterResource(id = R.drawable.curio_launcher_icon),
+                                contentDescription = "Curio",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        } else {
+                            Icon(
+                                imageVector = if (tab.isIncognito) Icons.Rounded.VisibilityOff else Icons.Rounded.Public,
+                                contentDescription = null,
+                                tint = if (selected) chrome.accent else chrome.tabText.copy(alpha = 0.55f),
+                                modifier = Modifier.size(13.dp)
+                            )
+                        }
                         Spacer(modifier = Modifier.width(5.dp))
                         Text(
                             text = tab.title.ifBlank { "New tab" },
@@ -1426,7 +1471,7 @@ private fun CompactNavActionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
@@ -1666,8 +1711,8 @@ private fun FindInPageBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(56.dp)
-            .padding(horizontal = 10.dp),
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         BasicTextField(
@@ -1710,10 +1755,14 @@ private fun SecurityWarningInterstitial(
         modifier = Modifier
             .fillMaxSize()
             .background(DangerContainerDark)
-            .padding(28.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 460.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {

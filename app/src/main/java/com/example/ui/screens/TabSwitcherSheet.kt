@@ -1,9 +1,11 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -23,6 +26,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -40,6 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,10 +55,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.browser.UrlSafetyHelper
 import com.example.ui.theme.IncognitoAccent
 import com.example.ui.theme.NetWaveThemeTokens
@@ -92,6 +101,8 @@ fun TabSwitcherSheet(
             ) {
                 Row(
                     modifier = Modifier
+                        .weight(1f, fill = false)
+                        .horizontalScroll(rememberScrollState())
                         .clip(RoundedCornerShape(22.dp))
                         .background(chrome.toolbar)
                         .padding(4.dp),
@@ -112,6 +123,7 @@ fun TabSwitcherSheet(
                         onClick = { showIncognito = true }
                     )
                 }
+                Spacer(modifier = Modifier.width(6.dp))
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(
@@ -159,7 +171,8 @@ fun TabSwitcherSheet(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
+                    .padding(horizontal = 24.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -173,13 +186,15 @@ fun TabSwitcherSheet(
                     Text(
                         text = if (showIncognito) "No Incognito tabs open" else "No tabs open",
                         style = MaterialTheme.typography.titleMedium,
-                        color = chrome.tabText.copy(alpha = 0.75f)
+                        color = chrome.tabText.copy(alpha = 0.75f),
+                        textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "Tap the button below to start browsing privately.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = chrome.tabText.copy(alpha = 0.5f)
+                        color = chrome.tabText.copy(alpha = 0.5f),
+                        textAlign = TextAlign.Center
                     )
                 }
             }
@@ -222,13 +237,14 @@ private fun TabGroupChip(
 ) {
     Surface(
         modifier = Modifier
-            .height(40.dp)
+            .minimumInteractiveComponentSize()
+            .heightIn(min = 40.dp)
             .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick),
         color = if (selected) accent.copy(alpha = 0.22f) else Color.Transparent
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -242,7 +258,9 @@ private fun TabGroupChip(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
                 color = if (selected) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                maxLines = 1
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -337,15 +355,24 @@ private fun TabPreviewCard(
                         modifier = Modifier
                             .size(44.dp)
                             .clip(CircleShape)
-                            .background(accent.copy(alpha = 0.22f)),
+                            .background(accent.copy(alpha = if (isNewTab) 0.14f else 0.22f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = if (isNewTab) "N" else UrlSafetyHelper.getInitialLetter(tab.title, tab.url),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = accent
-                        )
+                        if (isNewTab) {
+                            Image(
+                                painter = painterResource(id = R.drawable.curio_launcher_icon),
+                                contentDescription = "Curio",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.size(32.dp)
+                            )
+                        } else {
+                            Text(
+                                text = UrlSafetyHelper.getInitialLetter(tab.title, tab.url),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = accent
+                            )
+                        }
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(

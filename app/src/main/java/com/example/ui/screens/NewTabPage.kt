@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,7 +30,6 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.browser.UrlSafetyHelper
 import com.example.data.local.BookmarkEntity
 import com.example.data.preferences.BrowserSettings
@@ -153,7 +155,7 @@ fun NewTabPage(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp)
+                        .heightIn(min = 56.dp)
                         .testTag("ntp_search_bar")
                         .clip(RoundedCornerShape(28.dp))
                         .border(
@@ -233,35 +235,41 @@ fun NewTabPage(
 
                     val displayItems = bookmarks.take(7)
                     val totalCells = displayItems.size + 1
-                    val rows = ceil(totalCells / 4f).toInt().coerceAtLeast(1)
-                    val gridHeight = (rows * 94).dp
-
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(4),
-                        userScrollEnabled = false,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(gridHeight),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(displayItems, key = { it.id }) { bookmark ->
-                            ShortcutTile(
-                                title = bookmark.title,
-                                initial = UrlSafetyHelper.getInitialLetter(bookmark.title, bookmark.url),
-                                accentColor = Color(bookmark.accentHex),
-                                isPinnedToWidget = bookmark.showInWidget,
-                                textColor = chrome.ntpText,
-                                cardColor = chrome.toolbar.copy(alpha = if (chrome.isDark) 0.72f else 0.82f),
-                                onClick = { onOpenUrl(bookmark.url) }
-                            )
+                    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                        val columnCount = when {
+                            maxWidth < 300.dp -> 3
+                            else -> 4
                         }
-                        item {
-                            AddShortcutTile(
-                                textColor = chrome.ntpText,
-                                cardColor = chrome.toolbar.copy(alpha = if (chrome.isDark) 0.52f else 0.70f),
-                                onClick = onOpenBookmarks
-                            )
+                        val rows = ceil(totalCells / columnCount.toFloat()).toInt().coerceAtLeast(1)
+                        val gridHeight = (rows * 98).dp
+
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(columnCount),
+                            userScrollEnabled = false,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(gridHeight),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(displayItems, key = { it.id }) { bookmark ->
+                                ShortcutTile(
+                                    title = bookmark.title,
+                                    initial = UrlSafetyHelper.getInitialLetter(bookmark.title, bookmark.url),
+                                    accentColor = Color(bookmark.accentHex),
+                                    isPinnedToWidget = bookmark.showInWidget,
+                                    textColor = chrome.ntpText,
+                                    cardColor = chrome.toolbar.copy(alpha = if (chrome.isDark) 0.72f else 0.82f),
+                                    onClick = { onOpenUrl(bookmark.url) }
+                                )
+                            }
+                            item {
+                                AddShortcutTile(
+                                    textColor = chrome.ntpText,
+                                    cardColor = chrome.toolbar.copy(alpha = if (chrome.isDark) 0.52f else 0.70f),
+                                    onClick = onOpenBookmarks
+                                )
+                            }
                         }
                     }
                 }
@@ -327,28 +335,28 @@ private fun BrandWordmarkHeader(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
-                .size(58.dp)
+                .size(64.dp)
                 .clip(RoundedCornerShape(18.dp))
                 .background(
                     Brush.linearGradient(
                         listOf(
-                            accent.copy(alpha = 0.25f),
-                            accent.copy(alpha = 0.08f)
+                            accent.copy(alpha = if (isDark) 0.16f else 0.12f),
+                            accent.copy(alpha = if (isDark) 0.06f else 0.04f)
                         )
                     )
                 )
                 .border(
                     width = 1.dp,
-                    color = accent.copy(alpha = 0.45f),
+                    color = accent.copy(alpha = 0.35f),
                     shape = RoundedCornerShape(18.dp)
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Public,
-                contentDescription = "NetWave",
-                tint = accent,
-                modifier = Modifier.size(30.dp)
+            Image(
+                painter = painterResource(id = R.drawable.curio_launcher_icon),
+                contentDescription = "Curio",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(46.dp)
             )
         }
         Spacer(modifier = Modifier.height(12.dp))
@@ -440,11 +448,14 @@ private fun WaveShieldStatsStrip(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Icon(
                     imageVector = Icons.Rounded.Shield,
                     contentDescription = "Wave Shield",
@@ -452,16 +463,20 @@ private fun WaveShieldStatsStrip(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "$adsBlocked",
                         style = MaterialTheme.typography.titleMedium,
-                        color = textColor
+                        color = textColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = "Ads blocked",
                         style = MaterialTheme.typography.bodySmall,
-                        color = textColor.copy(alpha = 0.65f)
+                        color = textColor.copy(alpha = 0.65f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -471,16 +486,23 @@ private fun WaveShieldStatsStrip(
                     .height(26.dp)
                     .background(textColor.copy(alpha = 0.14f))
             )
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                modifier = Modifier.weight(0.9f),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 Text(
                     text = "$trackersBlocked",
                     style = MaterialTheme.typography.titleMedium,
-                    color = textColor
+                    color = textColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = "Trackers",
                     style = MaterialTheme.typography.bodySmall,
-                    color = textColor.copy(alpha = 0.65f)
+                    color = textColor.copy(alpha = 0.65f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             Box(
@@ -489,16 +511,23 @@ private fun WaveShieldStatsStrip(
                     .height(26.dp)
                     .background(textColor.copy(alpha = 0.14f))
             )
-            Column(horizontalAlignment = Alignment.End) {
+            Column(
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.End
+            ) {
                 Text(
                     text = if (safeBrowsingOn && httpsFirst) "Protected" else "Standard",
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (safeBrowsingOn) SafeGreen else textColor
+                    color = if (safeBrowsingOn) SafeGreen else textColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = "Safe Browsing",
                     style = MaterialTheme.typography.bodySmall,
-                    color = textColor.copy(alpha = 0.65f)
+                    color = textColor.copy(alpha = 0.65f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -631,7 +660,7 @@ private fun QuickPillAction(
 ) {
     Surface(
         modifier = modifier
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(14.dp))
             .border(
                 width = 1.dp,
@@ -643,8 +672,8 @@ private fun QuickPillAction(
     ) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 10.dp),
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {

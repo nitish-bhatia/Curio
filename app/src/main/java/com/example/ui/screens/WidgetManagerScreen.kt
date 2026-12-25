@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -31,7 +32,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Button
@@ -55,12 +55,14 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.browser.FaviconHelper
 import com.example.browser.UrlSafetyHelper
 import com.example.data.local.BookmarkEntity
@@ -140,6 +142,9 @@ fun WidgetManagerScreen(
                                         Text(
                                             "$count sites",
                                             fontWeight = if (maxSites == count) FontWeight.Bold else FontWeight.Medium,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier.fillMaxWidth(),
                                             textAlign = TextAlign.Center
                                         )
@@ -177,11 +182,11 @@ fun WidgetManagerScreen(
                                     .padding(horizontal = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
-                                    Icons.Rounded.Public,
-                                    contentDescription = null,
-                                    tint = chrome.accent,
-                                    modifier = Modifier.size(20.dp)
+                                Image(
+                                    painter = painterResource(id = R.drawable.curio_launcher_icon),
+                                    contentDescription = "Curio",
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier.size(22.dp)
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
@@ -221,18 +226,18 @@ fun WidgetManagerScreen(
                                                     color = Color(0xFF1E293B),
                                                     modifier = Modifier
                                                         .weight(1f)
-                                                        .height(62.dp)
+                                                        .heightIn(min = 74.dp)
                                                 ) {
                                                     Column(
                                                         horizontalAlignment = Alignment.CenterHorizontally,
                                                         verticalArrangement = Arrangement.Center,
-                                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 5.dp)
+                                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
                                                     ) {
                                                         BookmarkFaviconIcon(
                                                             bookmark = bm,
-                                                            size = 24.dp
+                                                            size = 38.dp
                                                         )
-                                                        Spacer(modifier = Modifier.height(4.dp))
+                                                        Spacer(modifier = Modifier.height(5.dp))
                                                         Text(
                                                             bm.title,
                                                             style = MaterialTheme.typography.labelSmall.copy(
@@ -276,12 +281,12 @@ fun WidgetManagerScreen(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp)
+                            .heightIn(min = 50.dp)
                             .testTag("pin_widget_home_button")
                     ) {
                         Icon(Icons.Rounded.Widgets, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Add widget to home screen")
+                        Text("Add widget to home screen", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
 
@@ -315,12 +320,19 @@ fun WidgetManagerScreen(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(bm.title, style = MaterialTheme.typography.titleSmall, color = chrome.tabText, maxLines = 1)
+                                Text(
+                                    bm.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = chrome.tabText,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                                 Text(
                                     UrlSafetyHelper.extractDisplayHost(bm.url),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (bm.showInWidget) SafeGreen else chrome.tabText.copy(alpha = 0.6f),
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             Switch(
@@ -372,7 +384,7 @@ private fun BookmarkFaviconIcon(
                 UrlSafetyHelper.getInitialLetter(bookmark.title, bookmark.url),
                 color = Color.White,
                 fontWeight = FontWeight.Bold,
-                fontSize = if (size >= 32.dp) 15.sp else 11.sp
+                fontSize = if (size >= 32.dp) 16.sp else 11.sp
             )
         }
     }

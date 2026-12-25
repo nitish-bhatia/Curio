@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.netwave.bvkrqp"
     minSdk = 24
     targetSdk = 37
-    versionCode = 5
-    versionName = "5.0"
+    versionCode = 9
+    versionName = "9.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

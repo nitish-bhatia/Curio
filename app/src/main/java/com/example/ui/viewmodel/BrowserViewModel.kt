@@ -276,7 +276,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     private fun evaluateMemoryAlert(currentMb: Float) {
         val tab = activeTab()
-        if (tab.url == UrlSafetyHelper.NEW_TAB_URL || _isCleaningMemory.value) {
+        if (tab.url == UrlSafetyHelper.NEW_TAB_URL || _isCleaningMemory.value || settings.value.isTimAlertExempt(tab.url)) {
             consecutiveHighMemSamples = 0
             return
         }
@@ -323,9 +323,34 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         _sirTimLeeAlert.value = null
     }
 
+    fun addTimAlertException(urlOrHost: String) {
+        viewModelScope.launch {
+            val host = settingsRepo.addTimAlertException(urlOrHost)
+            if (host != null) {
+                val activeAlert = _sirTimLeeAlert.value
+                if (activeAlert != null) {
+                    val alertTabUrl = _tabs.value.firstOrNull { it.id == activeAlert.tabId }?.url.orEmpty()
+                    val alertHost = com.example.data.preferences.SettingsRepository.normalizeExceptionHost(alertTabUrl)
+                    if (alertHost == host || alertHost.endsWith(".$host") || alertTabUrl.isBlank()) {
+                        _sirTimLeeAlert.value = null
+                    }
+                }
+                emitMessage("Tim alerts muted for $host")
+            }
+        }
+    }
+
+    fun removeTimAlertException(host: String) {
+        viewModelScope.launch {
+            settingsRepo.removeTimAlertException(host)
+            emitMessage("Tim alerts enabled for $host")
+        }
+    }
+
     fun onShortVideoWatched(tabId: String, videoUrl: String) {
         val nextCount = _shortVideosWatched.value + 1
         _shortVideosWatched.value = nextCount
+        if (settings.value.isTimAlertExempt(videoUrl)) return
         if (nextCount > 0 && nextCount % SHORT_VIDEO_ALERT_INTERVAL == 0) {
             val host = UrlSafetyHelper.extractDisplayHost(videoUrl).ifBlank { "this site" }
             _sirTimLeeAlert.value = SirTimLeeAlert(
@@ -358,8 +383,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
                 intrusionReasons = updatedReasons
             )
         }
-        // Only pop up Tim alerts when explicitly requested (e.g., > 50 trackers/ads blocked)
-        if (forceAlert) {
+        // Only pop up Tim alerts when explicitly requested (e.g., > 50 trackers/ads blocked) and host isn't excepted
+        if (forceAlert && !settings.value.isTimAlertExempt(tab.url)) {
             val key = "$tabId|${tab.url}|$reason"
             if (lastIntrusionAlertKey != key) {
                 lastIntrusionAlertKey = key
@@ -496,8 +521,11 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         _omniboxFocused.value = false
         _overlay.value = BrowserOverlay.None
 
-        // Heuristic phishing safety warning check before loading
-        if (currentSettings.safeBrowsingEnabled && UrlSafetyHelper.looksSuspicious(resolved)) {
+        // Heuristic phishing safety warning check before loading (skip if user added host to Tim exceptions)
+        if (currentSettings.safeBrowsingEnabled &&
+            UrlSafetyHelper.looksSuspicious(resolved) &&
+            !currentSettings.isTimAlertExempt(resolved)
+        ) {
             val host = UrlSafetyHelper.extractDisplayHost(resolved)
             if (host !in oneTimeAllowedUnsafeHosts) {
                 updateTab(tabId) {

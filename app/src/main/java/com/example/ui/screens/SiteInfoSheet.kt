@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DesktopWindows
@@ -33,6 +36,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.browser.UrlSafetyHelper
 import com.example.ui.theme.DangerRed
@@ -66,6 +71,7 @@ fun SiteInfoSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -89,7 +95,8 @@ fun SiteInfoSheet(
                         text = host,
                         style = MaterialTheme.typography.titleLarge,
                         color = chrome.tabText,
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = if (isSecure) "Connection is secure (HTTPS / TLS)" else "Connection is not secure (HTTP)",
@@ -113,9 +120,12 @@ fun SiteInfoSheet(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Icon(
                                 imageVector = Icons.Rounded.Shield,
                                 contentDescription = null,
@@ -123,16 +133,20 @@ fun SiteInfoSheet(
                                 modifier = Modifier.size(22.dp)
                             )
                             Spacer(modifier = Modifier.width(10.dp))
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = "Wave Shield",
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = chrome.omniboxText
+                                    color = chrome.omniboxText,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = if (!isShieldPausedForHost) "Ad & tracker blocking active" else "Paused for $host",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = chrome.omniboxText.copy(alpha = 0.68f)
+                                    color = chrome.omniboxText.copy(alpha = 0.68f),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
@@ -148,22 +162,33 @@ fun SiteInfoSheet(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = "${tab.adsBlocked} ads blocked",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = SafeGreen
+                            text = "${tab.adsBlocked} ads",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = SafeGreen,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
                         )
                         Text(
-                            text = "${tab.trackersBlocked} trackers stopped",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = chrome.accent
+                            text = "${tab.trackersBlocked} trackers",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = chrome.accent,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.weight(1f)
                         )
                         Text(
-                            text = if (safeBrowsingEnabled) "Safe Browsing ON" else "Safe Browsing OFF",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = chrome.omniboxText.copy(alpha = 0.72f)
+                            text = if (safeBrowsingEnabled) "Safe ON" else "Safe OFF",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = chrome.omniboxText.copy(alpha = 0.72f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.weight(1f)
                         )
                     }
 
@@ -247,19 +272,26 @@ private fun SiteActionButton(
 ) {
     Surface(
         modifier = modifier
-            .height(54.dp)
+            .heightIn(min = 54.dp)
             .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick),
         color = bg
     ) {
         Column(
-            modifier = Modifier.padding(6.dp),
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Icon(imageVector = icon, contentDescription = label, tint = tint, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.height(2.dp))
-            Text(text = label, style = MaterialTheme.typography.labelMedium, color = tint, maxLines = 1)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = tint,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }

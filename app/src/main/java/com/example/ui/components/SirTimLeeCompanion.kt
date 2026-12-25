@@ -19,16 +19,23 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
@@ -38,6 +45,8 @@ import androidx.compose.material.icons.rounded.GppBad
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Warning
@@ -53,11 +62,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -93,7 +98,6 @@ import com.example.ui.viewmodel.BrowserTab
 import com.example.ui.viewmodel.BrowserViewModel
 import com.example.ui.viewmodel.SirTimLeeAlert
 import com.example.ui.viewmodel.SirTimLeeAlertKind
-import kotlinx.coroutines.delay
 import java.util.Locale
 
 private val HighMemoryOrange = Color(0xFFF97316)
@@ -114,7 +118,8 @@ enum class SirTimLeeSecurityState {
 
 fun evaluateSirTimLeeState(
     tab: BrowserTab,
-    activeAlert: SirTimLeeAlert? = null
+    activeAlert: SirTimLeeAlert? = null,
+    isSiteExcepted: Boolean = false
 ): SirTimLeeSecurityState {
     val warning = tab.securityWarning
     if (warning != null) {
@@ -125,7 +130,7 @@ fun evaluateSirTimLeeState(
             warning.title.contains("unsafe", ignoreCase = true)
         return if (looksLikeSecurityIssue) SirTimLeeSecurityState.UNSAFE else SirTimLeeSecurityState.CAUTION
     }
-    if (activeAlert != null && activeAlert.tabId == tab.id) {
+    if (!isSiteExcepted && activeAlert != null && activeAlert.tabId == tab.id) {
         return when (activeAlert.kind) {
             SirTimLeeAlertKind.INTRUSION -> SirTimLeeSecurityState.INTRUSION
             SirTimLeeAlertKind.HIGH_MEMORY -> SirTimLeeSecurityState.HIGH_MEMORY
@@ -134,8 +139,8 @@ fun evaluateSirTimLeeState(
     }
     if (tab.url == UrlSafetyHelper.NEW_TAB_URL) return SirTimLeeSecurityState.READY
     if (tab.isLoading) return SirTimLeeSecurityState.CHECKING
-    if (UrlSafetyHelper.looksSuspicious(tab.url)) return SirTimLeeSecurityState.UNSAFE
-    if (tab.adsBlocked + tab.trackersBlocked > BrowserViewModel.TRACKER_ALERT_THRESHOLD) {
+    if (!isSiteExcepted && UrlSafetyHelper.looksSuspicious(tab.url)) return SirTimLeeSecurityState.UNSAFE
+    if (!isSiteExcepted && tab.adsBlocked + tab.trackersBlocked > BrowserViewModel.TRACKER_ALERT_THRESHOLD) {
         return SirTimLeeSecurityState.INTRUSION
     }
     return if (UrlSafetyHelper.isSecureUrl(tab.url)) {
@@ -270,16 +275,17 @@ fun SirTimLeeAvatar(
         label = "gentle_wave"
     )
 
-    // Natural calm blinking
-    var isBlinking by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(4200L)
-            isBlinking = true
-            delay(130L)
-            isBlinking = false
-        }
-    }
+    // Natural calm blinking driven by the infinite transition (4200ms open, ~130ms blink)
+    val blinkPhase by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 4330),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "blink_phase"
+    )
+    val isBlinking = blinkPhase >= 0.97f
 
     Box(
         modifier = modifier
@@ -661,6 +667,7 @@ fun SirTimLeeGreetingBubble(
             color = Color(0xFF0F172A),
             shadowElevation = 8.dp,
             modifier = Modifier
+                .widthIn(max = 360.dp)
                 .padding(horizontal = 14.dp, vertical = 8.dp)
                 .border(1.2.dp, chrome.accent.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
                 .clickable(onClick = onDismiss)
@@ -678,12 +685,16 @@ fun SirTimLeeGreetingBubble(
                         fontFamily = SpaceGroteskFontFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
-                        color = chrome.accent
+                        color = chrome.accent,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = "I'll alert you if a site is unsafe.",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFFE2E8F0)
+                        color = Color(0xFFE2E8F0),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -691,6 +702,7 @@ fun SirTimLeeGreetingBubble(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SirTimLeeAlertBanner(
     visible: Boolean,
@@ -700,6 +712,7 @@ fun SirTimLeeAlertBanner(
     onInspect: () -> Unit,
     onCleanMemory: () -> Unit,
     onBackToSafety: () -> Unit,
+    onAddException: () -> Unit = {},
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -740,6 +753,7 @@ fun SirTimLeeAlertBanner(
             color = bg,
             shadowElevation = 10.dp,
             modifier = Modifier
+                .widthIn(max = 560.dp)
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 6.dp)
                 .border(1.4.dp, accent.copy(alpha = 0.8f), RoundedCornerShape(18.dp))
@@ -772,17 +786,28 @@ fun SirTimLeeAlertBanner(
                         maxLines = 4,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Row(
-                        modifier = Modifier.padding(top = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    FlowRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         TextButton(
                             onClick = onInspect,
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
-                                .height(36.dp)
+                                .heightIn(min = 36.dp)
                         ) {
-                            Text("Inspect", color = Color(0xFFF8FAFC), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "Inspect",
+                                color = Color(0xFFF8FAFC),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false
+                            )
                         }
                         when (state) {
                             SirTimLeeSecurityState.HIGH_MEMORY -> {
@@ -790,11 +815,18 @@ fun SirTimLeeAlertBanner(
                                     onClick = onCleanMemory,
                                     colors = ButtonDefaults.buttonColors(containerColor = HighMemoryOrange, contentColor = Color.White),
                                     shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                     modifier = Modifier
                                         .minimumInteractiveComponentSize()
-                                        .height(36.dp)
+                                        .heightIn(min = 36.dp)
                                 ) {
-                                    Text("Clean memory", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text(
+                                        "Clean memory",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                             }
                             SirTimLeeSecurityState.UNSAFE, SirTimLeeSecurityState.INTRUSION -> {
@@ -802,16 +834,51 @@ fun SirTimLeeAlertBanner(
                                     onClick = onBackToSafety,
                                     colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.White),
                                     shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                     modifier = Modifier
                                         .minimumInteractiveComponentSize()
-                                        .height(36.dp)
+                                        .heightIn(min = 36.dp)
                                 ) {
                                     Icon(Icons.Rounded.FrontHand, contentDescription = "Stop", modifier = Modifier.size(14.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Stop & Leave", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text(
+                                        "Stop & Leave",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                             }
                             else -> {}
+                        }
+                        if (host.isNotBlank()) {
+                            OutlinedButton(
+                                onClick = onAddException,
+                                shape = RoundedCornerShape(10.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF8FAFC).copy(alpha = 0.35f)),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .heightIn(min = 36.dp)
+                                    .testTag("tim_alert_exception_button")
+                            ) {
+                                Icon(
+                                    Icons.Rounded.NotificationsOff,
+                                    contentDescription = "Allow without alerts",
+                                    tint = Color(0xFFF8FAFC),
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    "Don't alert",
+                                    color = Color(0xFFF8FAFC),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
                         }
                     }
                 }
@@ -835,6 +902,8 @@ fun SirTimLeeDialog(
     state: SirTimLeeSecurityState,
     memoryUsageMb: Float,
     videoCount: Int = 0,
+    isSiteExcepted: Boolean = false,
+    onToggleException: () -> Unit = {},
     onResetVideoCount: () -> Unit = {},
     onOpenSiteInfo: () -> Unit,
     onCleanMemory: () -> Unit,
@@ -903,7 +972,10 @@ fun SirTimLeeDialog(
             }
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 Text(
                     text = message,
                     style = MaterialTheme.typography.bodyMedium,
@@ -991,6 +1063,28 @@ fun SirTimLeeDialog(
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
+                if (tab.url != UrlSafetyHelper.NEW_TAB_URL && host.isNotBlank()) {
+                    OutlinedButton(
+                        onClick = onToggleException,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("tim_dialog_exception_button")
+                    ) {
+                        Icon(
+                            imageVector = if (isSiteExcepted) Icons.Rounded.NotificationsActive else Icons.Rounded.NotificationsOff,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (isSiteExcepted) "Resume Tim alerts for $host" else "Don't alert again for $host",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
             }
         },
         confirmButton = {
@@ -1061,11 +1155,26 @@ private fun SecurityCheckRow(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-        Text(value, style = MaterialTheme.typography.labelMedium, color = tint, fontWeight = FontWeight.Bold)
+        Text(
+            label,
+            style = MaterialTheme.typography.bodySmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            value,
+            style = MaterialTheme.typography.labelMedium,
+            color = tint,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.End,
+            modifier = Modifier.widthIn(max = 148.dp)
+        )
     }
 }

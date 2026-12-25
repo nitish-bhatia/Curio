@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
@@ -32,6 +34,7 @@ import androidx.compose.material.icons.rounded.DesktopWindows
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Https
 import androidx.compose.material.icons.rounded.Javascript
+import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Security
@@ -62,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.local.AdBlockRuleEntity
 import com.example.data.preferences.BrowserSettings
@@ -94,6 +98,8 @@ fun SettingsScreen(
     onAddRule: (String, Boolean) -> Unit,
     onToggleRule: (Long, Boolean) -> Unit,
     onDeleteRule: (Long) -> Unit,
+    onAddTimException: (String) -> Unit,
+    onRemoveTimException: (String) -> Unit,
     onClearBrowsingData: (Boolean, Boolean, Boolean, Boolean) -> Unit,
     onOpenThemes: () -> Unit,
     onOpenWidgetManager: () -> Unit,
@@ -107,6 +113,7 @@ fun SettingsScreen(
     var showSearchDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
     var showRulesDialog by remember { mutableStateOf(false) }
+    var showTimExceptionsDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = chrome.frame,
@@ -263,6 +270,18 @@ fun SettingsScreen(
                             checked = settings.safeBrowsingEnabled,
                             onCheckedChange = onSetSafeBrowsing,
                             accentOverride = if (settings.safeBrowsingEnabled) SafeGreen else null
+                        )
+                        SettingsDivider()
+                        SettingsNavRow(
+                            icon = Icons.Rounded.NotificationsOff,
+                            title = "Tim alert exceptions",
+                            subtitle = if (settings.timAlertExceptions.isEmpty()) {
+                                "No websites muted"
+                            } else {
+                                "${settings.timAlertExceptions.size} website(s) excluded from Tim alerts"
+                            },
+                            onClick = { showTimExceptionsDialog = true },
+                            testTag = "settings_tim_exceptions_row"
                         )
                         SettingsDivider()
                         SettingsSwitchRow(
@@ -458,6 +477,15 @@ fun SettingsScreen(
             onDismiss = { showRulesDialog = false }
         )
     }
+
+    if (showTimExceptionsDialog) {
+        TimAlertExceptionsDialog(
+            exceptions = settings.timAlertExceptions.sorted(),
+            onAddException = onAddTimException,
+            onRemoveException = onRemoveTimException,
+            onDismiss = { showTimExceptionsDialog = false }
+        )
+    }
 }
 
 @Composable
@@ -579,7 +607,10 @@ private fun CustomAdBlockRulesDialog(
         onDismissRequest = onDismiss,
         title = { Text("Custom filter rules") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 OutlinedTextField(
                     value = domainInput,
                     onValueChange = { domainInput = it },
@@ -589,13 +620,13 @@ private fun CustomAdBlockRulesDialog(
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     TextButton(onClick = { isAllow = false }) {
-                        Text(if (!isAllow) "● Block" else "Block")
+                        Text(if (!isAllow) "● Block" else "Block", maxLines = 1, softWrap = false)
                     }
                     TextButton(onClick = { isAllow = true }) {
-                        Text(if (isAllow) "● Allow" else "Allow")
+                        Text(if (isAllow) "● Allow" else "Allow", maxLines = 1, softWrap = false)
                     }
                     Spacer(modifier = Modifier.weight(1f))
                     TextButton(
@@ -605,7 +636,7 @@ private fun CustomAdBlockRulesDialog(
                             domainInput = ""
                         }
                     ) {
-                        Text("Add")
+                        Text("Add", maxLines = 1, softWrap = false)
                     }
                 }
                 if (rules.isEmpty()) {
@@ -620,11 +651,97 @@ private fun CustomAdBlockRulesDialog(
                                 Text(
                                     text = "${if (rule.isAllowList) "ALLOW" else "BLOCK"} · ${rule.pattern}",
                                     style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f)
                                 )
                                 Switch(checked = rule.enabled, onCheckedChange = { onToggleRule(rule.id, it) })
                                 IconButton(onClick = { onDeleteRule(rule.id) }) {
                                     Icon(Icons.Rounded.Close, contentDescription = "Delete rule", modifier = Modifier.size(16.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Done") }
+        }
+    )
+}
+
+@Composable
+private fun TimAlertExceptionsDialog(
+    exceptions: List<String>,
+    onAddException: (String) -> Unit,
+    onRemoveException: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var hostInput by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Tim alert exceptions") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    "Tim won't show popup alerts for these websites.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedTextField(
+                        value = hostInput,
+                        onValueChange = { hostInput = it },
+                        label = { Text("Website (e.g. youtube.com)") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(
+                        enabled = hostInput.trim().length > 2,
+                        onClick = {
+                            onAddException(hostInput)
+                            hostInput = ""
+                        }
+                    ) {
+                        Text("Add", maxLines = 1, softWrap = false)
+                    }
+                }
+                if (exceptions.isEmpty()) {
+                    Text("No excepted sites yet.", style = MaterialTheme.typography.bodySmall)
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        exceptions.forEach { host ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    Icons.Rounded.NotificationsOff,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = host,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(onClick = { onRemoveException(host) }) {
+                                    Icon(
+                                        Icons.Rounded.Close,
+                                        contentDescription = "Remove $host from exceptions",
+                                        modifier = Modifier.size(18.dp)
+                                    )
                                 }
                             }
                         }

@@ -53,17 +53,17 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:orientation="horizontal">
-        <LinearLayout android:id="@+id/widget_slot_0" android:layout_width="0dp" android:layout_height="52dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_0_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_0_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_0" android:layout_width="0dp" android:layout_height="68dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_0_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_0_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/widget_slot_1" android:layout_width="0dp" android:layout_height="52dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_1_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_1_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_1" android:layout_width="0dp" android:layout_height="68dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_1_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_1_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/widget_slot_2" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_2_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_2_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_2" android:layout_width="0dp" android:layout_height="68dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_2_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_2_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
@@ -74,17 +74,17 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="5dp"
         android:orientation="horizontal">
-        <LinearLayout android:id="@+id/widget_slot_3" android:layout_width="0dp" android:layout_height="52dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_3_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_3_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_3" android:layout_width="0dp" android:layout_height="68dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_3_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_3_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/widget_slot_4" android:layout_width="0dp" android:layout_height="52dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_4_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_4_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_4" android:layout_width="0dp" android:layout_height="68dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_4_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_4_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/widget_slot_5" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_5_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_5_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_5" android:layout_width="0dp" android:layout_height="68dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_5_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_5_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
@@ -96,17 +96,17 @@
         android:layout_marginTop="5dp"
         android:orientation="horizontal"
         android:visibility="gone">
-        <LinearLayout android:id="@+id/widget_slot_6" android:layout_width="0dp" android:layout_height="52dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_6_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_6_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_6" android:layout_width="0dp" android:layout_height="68dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_6_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_6_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/widget_slot_7" android:layout_width="0dp" android:layout_height="52dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_7_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_7_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_7" android:layout_width="0dp" android:layout_height="68dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_7_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_7_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/widget_slot_8" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_8_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_8_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_8" android:layout_width="0dp" android:layout_height="68dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_8_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_8_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
@@ -118,17 +118,17 @@
         android:layout_marginTop="5dp"
         android:orientation="horizontal"
         android:visibility="gone">
-        <LinearLayout android:id="@+id/widget_slot_9" android:layout_width="0dp" android:layout_height="52dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_9_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_9_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_9" android:layout_width="0dp" android:layout_height="68dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_9_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_9_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/widget_slot_10" android:layout_width="0dp" android:layout_height="52dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_10_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_10_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_10" android:layout_width="0dp" android:layout_height="68dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_10_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_10_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/widget_slot_11" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_11_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_11_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_11" android:layout_width="0dp" android:layout_height="68dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_11_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_11_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
@@ -140,17 +140,17 @@
         android:layout_marginTop="5dp"
         android:orientation="horizontal"
         android:visibility="gone">
-        <LinearLayout android:id="@+id/widget_slot_12" android:layout_width="0dp" android:layout_height="52dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_12_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_12_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_12" android:layout_width="0dp" android:layout_height="68dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_12_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_12_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/widget_slot_13" android:layout_width="0dp" android:layout_height="52dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_13_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_13_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_13" android:layout_width="0dp" android:layout_height="68dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_13_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_13_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/widget_slot_14" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_14_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_14_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_14" android:layout_width="0dp" android:layout_height="68dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_14_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_14_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
@@ -162,17 +162,17 @@
         android:layout_marginTop="5dp"
         android:orientation="horizontal"
         android:visibility="gone">
-        <LinearLayout android:id="@+id/widget_slot_15" android:layout_width="0dp" android:layout_height="52dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_15_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_15_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_15" android:layout_width="0dp" android:layout_height="68dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_15_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_15_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/widget_slot_16" android:layout_width="0dp" android:layout_height="52dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_16_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_16_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_16" android:layout_width="0dp" android:layout_height="68dp" android:layout_marginEnd="5dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_16_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_16_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/widget_slot_17" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
-            <ImageView android:id="@+id/widget_slot_17_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/widget_slot_17_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/widget_slot_17" android:layout_width="0dp" android:layout_height="68dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="3dp" android:paddingVertical="4dp">
+            <ImageView android:id="@+id/widget_slot_17_icon" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginBottom="3dp" android:contentDescription="@string/widget_bookmark_icon" android:scaleType="fitCenter" />
+            <TextView android:id="@+id/widget_slot_17_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

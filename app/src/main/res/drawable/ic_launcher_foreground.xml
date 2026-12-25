@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/netwave_launcher_icon_1797650986666"
+        android:drawable="@drawable/curio_launcher_icon"
         android:gravity="center" />
 </layer-list>

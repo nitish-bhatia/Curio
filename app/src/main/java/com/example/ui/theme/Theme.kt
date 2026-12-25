@@ -65,6 +65,8 @@ fun resolveWallpaperDrawable(resName: String?): Int? = when (resName) {
     "img_ntp_fall_1797785016742" -> R.drawable.img_ntp_fall_1797785016742
     "img_ntp_winter_1797785017546" -> R.drawable.img_ntp_winter_1797785017546
     "img_ntp_spring_1797785017299" -> R.drawable.img_ntp_spring_1797785017299
+    "img_ntp_romance_1798205933768" -> R.drawable.img_ntp_romance_1798205933768
+    "img_ntp_sky_1798205948085" -> R.drawable.img_ntp_sky_1798205948085
     else -> null
 }
 

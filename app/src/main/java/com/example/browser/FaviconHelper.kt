@@ -28,7 +28,7 @@ import java.security.MessageDigest
  * Stored under filesDir/favicons so quick cache cleaning keeps pinned widget icons intact.
  */
 object FaviconHelper {
-    private const val ICON_SIZE_PX = 72 // 24dp @ 3x xxhdpi — crisp and safely under Binder limits
+    private const val ICON_SIZE_PX = 120 // 40dp @ 3x xxhdpi — crisp larger widget icons, safely under Binder limits
     private const val MAX_DOWNLOAD_BYTES = 512 * 1024
     private const val CONNECT_TIMEOUT_MS = 3500
     private const val READ_TIMEOUT_MS = 3500
@@ -196,7 +196,7 @@ object FaviconHelper {
         val layerCanvas = Canvas(iconLayer)
         layerCanvas.drawRoundRect(rectF, radius, radius, maskPaint)
         maskPaint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
-        val inset = 4
+        val inset = 2
         val dst = Rect(inset, inset, size - inset, size - inset)
         layerCanvas.drawBitmap(scaled, rect, dst, maskPaint)
 

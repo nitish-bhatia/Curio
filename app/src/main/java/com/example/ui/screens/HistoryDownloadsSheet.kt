@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
@@ -48,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.browser.UrlSafetyHelper
@@ -261,7 +264,12 @@ fun DownloadsScreen(
                 .padding(innerPadding)
         ) {
             if (downloads.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(
                             Icons.Rounded.Download,
@@ -270,11 +278,16 @@ fun DownloadsScreen(
                             modifier = Modifier.size(48.dp)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text("No downloads yet", color = chrome.tabText.copy(alpha = 0.7f))
+                        Text(
+                            "No downloads yet",
+                            color = chrome.tabText.copy(alpha = 0.7f),
+                            textAlign = TextAlign.Center
+                        )
                         Text(
                             "Files you download appear here and in your Downloads folder.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = chrome.tabText.copy(alpha = 0.5f)
+                            color = chrome.tabText.copy(alpha = 0.5f),
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
@@ -319,7 +332,9 @@ fun DownloadsScreen(
                                     Text(
                                         "${item.status} · ${UrlSafetyHelper.extractDisplayHost(item.url)}",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = if (item.status == "Downloading") SafeGreen else chrome.tabText.copy(alpha = 0.62f)
+                                        color = if (item.status == "Downloading") SafeGreen else chrome.tabText.copy(alpha = 0.62f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                                 IconButton(onClick = { onDeleteItem(item.id) }) {
@@ -348,7 +363,10 @@ fun ClearBrowsingDataDialog(
         onDismissRequest = onDismiss,
         title = { Text("Clear browsing data") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 ClearCheckRow("Browsing history", clearHistory) { clearHistory = it }
                 ClearCheckRow("Cookies & site data", clearCookies) { clearCookies = it }
                 ClearCheckRow("Cached images & files", clearCache) { clearCache = it }

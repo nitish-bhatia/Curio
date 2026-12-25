@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.data.local.DefaultChromeThemes
 import kotlinx.coroutines.flow.Flow
@@ -63,8 +64,16 @@ data class BrowserSettings(
     val totalTrackersBlocked: Long = 0L,
     val showPrivacyStatsOnNtp: Boolean = true,
     val widgetMaxSites: Int = 6,
-    val hasShownTimLaunchGreeting: Boolean = false
-)
+    val hasShownTimLaunchGreeting: Boolean = false,
+    val timAlertExceptions: Set<String> = emptySet()
+) {
+    fun isTimAlertExempt(urlOrHost: String): Boolean {
+        if (timAlertExceptions.isEmpty()) return false
+        val host = SettingsRepository.normalizeExceptionHost(urlOrHost)
+        if (host.isBlank()) return false
+        return timAlertExceptions.any { ex -> host == ex || host.endsWith(".$ex") }
+    }
+}
 
 class SettingsRepository(private val context: Context) {
     private object Keys {
@@ -91,6 +100,7 @@ class SettingsRepository(private val context: Context) {
         val SHOW_NTP_STATS = booleanPreferencesKey("show_ntp_stats")
         val WIDGET_MAX_SITES = intPreferencesKey("widget_max_sites")
         val TIM_GREETING_SHOWN = booleanPreferencesKey("has_shown_tim_launch_greeting")
+        val TIM_ALERT_EXCEPTIONS = stringSetPreferencesKey("tim_alert_exceptions")
     }
 
     val settingsFlow: Flow<BrowserSettings> = context.netWaveDataStore.data.map { prefs ->
@@ -125,7 +135,10 @@ class SettingsRepository(private val context: Context) {
             totalTrackersBlocked = prefs[Keys.TOTAL_TRACKERS_BLOCKED] ?: 0L,
             showPrivacyStatsOnNtp = prefs[Keys.SHOW_NTP_STATS] ?: true,
             widgetMaxSites = normalizeWidgetMaxSites(prefs[Keys.WIDGET_MAX_SITES] ?: 6),
-            hasShownTimLaunchGreeting = prefs[Keys.TIM_GREETING_SHOWN] ?: false
+            hasShownTimLaunchGreeting = prefs[Keys.TIM_GREETING_SHOWN] ?: false,
+            timAlertExceptions = (prefs[Keys.TIM_ALERT_EXCEPTIONS] ?: emptySet())
+                .mapNotNull { normalizeExceptionHost(it).takeIf { h -> h.isNotBlank() } }
+                .toSet()
         )
     }
 
@@ -226,6 +239,27 @@ class SettingsRepository(private val context: Context) {
         context.netWaveDataStore.edit { it[Keys.TIM_GREETING_SHOWN] = true }
     }
 
+    suspend fun addTimAlertException(urlOrHost: String): String? {
+        val normalized = normalizeExceptionHost(urlOrHost)
+        if (normalized.isBlank()) return null
+        context.netWaveDataStore.edit { prefs ->
+            val updated = (prefs[Keys.TIM_ALERT_EXCEPTIONS] ?: emptySet()).toMutableSet()
+            updated.add(normalized)
+            prefs[Keys.TIM_ALERT_EXCEPTIONS] = updated
+        }
+        return normalized
+    }
+
+    suspend fun removeTimAlertException(host: String) {
+        val normalized = normalizeExceptionHost(host)
+        context.netWaveDataStore.edit { prefs ->
+            val updated = (prefs[Keys.TIM_ALERT_EXCEPTIONS] ?: emptySet())
+                .filterNot { normalizeExceptionHost(it) == normalized }
+                .toSet()
+            prefs[Keys.TIM_ALERT_EXCEPTIONS] = updated
+        }
+    }
+
     suspend fun incrementBlocked(adsDelta: Long, trackersDelta: Long) {
         if (adsDelta == 0L && trackersDelta == 0L) return
         context.netWaveDataStore.edit { prefs ->
@@ -238,6 +272,24 @@ class SettingsRepository(private val context: Context) {
         context.netWaveDataStore.edit { prefs ->
             prefs[Keys.TOTAL_ADS_BLOCKED] = 0L
             prefs[Keys.TOTAL_TRACKERS_BLOCKED] = 0L
+        }
+    }
+
+    companion object {
+        fun normalizeExceptionHost(raw: String): String {
+            val trimmed = raw.trim().lowercase()
+            if (trimmed.isBlank() || trimmed.startsWith("curio://") || trimmed.startsWith("netwave://")) return ""
+            val withoutScheme = trimmed
+                .removePrefix("https://")
+                .removePrefix("http://")
+            val hostOnly = withoutScheme
+                .substringBefore('/')
+                .substringBefore('?')
+                .substringBefore('#')
+                .substringBefore(':')
+                .trim('.')
+                .removePrefix("www.")
+            return hostOnly.takeIf { it.contains('.') || it == "localhost" } ?: hostOnly
         }
     }
 }

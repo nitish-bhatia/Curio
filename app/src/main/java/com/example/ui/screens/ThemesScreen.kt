@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -175,31 +176,38 @@ fun ThemesScreen(
                             ) {
                                 Button(
                                     onClick = { showPasteDialog = true },
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                                     modifier = Modifier
-                                        .weight(1f)
+                                        .weight(1.15f)
+                                        .heightIn(min = 48.dp)
                                         .testTag("import_theme_json_button")
                                 ) {
                                     Icon(Icons.Rounded.Code, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Paste JSON", maxLines = 1)
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("JSON", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 }
                                 OutlinedButton(
                                     onClick = { pickThemeFileLauncher.launch(arrayOf("application/json", "text/*")) },
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                                     modifier = Modifier
                                         .weight(1f)
+                                        .heightIn(min = 48.dp)
                                         .testTag("import_theme_file_button")
                                 ) {
                                     Icon(Icons.Rounded.FileOpen, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text("File", maxLines = 1)
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("File", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 }
                                 OutlinedButton(
                                     onClick = { showUrlDialog = true },
-                                    modifier = Modifier.weight(1f)
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp)
                                 ) {
                                     Icon(Icons.Rounded.Link, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text("URL", maxLines = 1)
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("URL", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                             if (importError != null) {
@@ -439,7 +447,8 @@ private fun ThemePreviewCard(
                         text = if (theme.isBuiltIn) theme.author else "Chrome JSON · ${theme.author}",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(theme.tabTextColor).copy(alpha = 0.65f),
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 if (onDelete != null) {
