@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.http.SslError
 import android.os.Message
@@ -16,17 +18,37 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import androidx.webkit.SafeBrowsingResponseCompat
 import androidx.webkit.WebResourceErrorCompat
 import androidx.webkit.WebViewClientCompat
@@ -65,6 +87,51 @@ fun BrowserWebViewContainer(
 
     val defaultUa = remember(context) {
         runCatching { WebSettings.getDefaultUserAgent(context) }.getOrDefault("")
+    }
+
+    var pendingPermissionRequest by remember(tab.id) { mutableStateOf<PermissionRequest?>(null) }
+
+    val grantRequestedResources: (PermissionRequest, Map<String, Boolean>) -> Unit = remember {
+        { req, grantedMap ->
+            val allowed = req.resources.filter { res ->
+                when (res) {
+                    PermissionRequest.RESOURCE_VIDEO_CAPTURE ->
+                        grantedMap[Manifest.permission.CAMERA] == true ||
+                            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+                    PermissionRequest.RESOURCE_AUDIO_CAPTURE ->
+                        grantedMap[Manifest.permission.RECORD_AUDIO] == true ||
+                            ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                    PermissionRequest.RESOURCE_MIDI_SYSEX -> false
+                    else -> true
+                }
+            }.toTypedArray()
+            runCatching {
+                if (allowed.isNotEmpty()) {
+                    req.grant(allowed)
+                } else {
+                    req.deny()
+                }
+            }
+        }
+    }
+
+    val mediaPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        val req = pendingPermissionRequest
+        pendingPermissionRequest = null
+        if (req != null) {
+            grantRequestedResources(req, results)
+        }
+    }
+
+    DisposableEffect(tab.id) {
+        onDispose {
+            pendingPermissionRequest?.let { req ->
+                runCatching { req.deny() }
+            }
+            pendingPermissionRequest = null
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -265,7 +332,23 @@ fun BrowserWebViewContainer(
                     ) {
                         // Never blindly proceed on invalid certificates (Google Chrome standard)
                         handler?.cancel()
-                        val failingUrl = error?.url ?: currentTab.url
+                        val failingUrl = error?.url?.toString().orEmpty()
+                        if (failingUrl.isBlank()) return
+
+                        val mainFrameUrl = view?.url?.takeIf { it.isNotBlank() } ?: currentTab.url
+                        val failingHost = UrlSafetyHelper.extractDisplayHost(failingUrl).removePrefix("www.").lowercase()
+                        val mainHost = safePageHost.get().ifBlank { UrlSafetyHelper.extractDisplayHost(mainFrameUrl) }
+                            .removePrefix("www.").lowercase()
+
+                        // Only show the full-page warning if the main page itself has an untrusted cert.
+                        // Subresource SSL failures (e.g., third-party ad/sync pixels) stay canceled silently.
+                        val isMainFrameError = failingUrl == mainFrameUrl ||
+                            (failingHost.isNotBlank() && mainHost.isNotBlank() && failingHost == mainHost)
+                        if (!isMainFrameError) {
+                            Log.w("Curio", "Canceled subresource SSL error for $failingUrl (page: $mainHost)")
+                            return
+                        }
+
                         viewModel.showSecurityWarning(
                             tabId = currentTab.id,
                             warning = SecurityWarning(
@@ -332,26 +415,32 @@ fun BrowserWebViewContainer(
 
                     override fun onPermissionRequest(request: PermissionRequest?) {
                         val req = request ?: return
-                        val sensitive = req.resources.filter {
-                            it == PermissionRequest.RESOURCE_VIDEO_CAPTURE ||
-                                it == PermissionRequest.RESOURCE_AUDIO_CAPTURE ||
-                                it == PermissionRequest.RESOURCE_MIDI_SYSEX
-                        }
-                        if (sensitive.isNotEmpty()) {
-                            req.deny()
-                            val label = when {
-                                PermissionRequest.RESOURCE_VIDEO_CAPTURE in sensitive &&
-                                    PermissionRequest.RESOURCE_AUDIO_CAPTURE in sensitive -> "camera & microphone"
-                                PermissionRequest.RESOURCE_VIDEO_CAPTURE in sensitive -> "camera"
-                                PermissionRequest.RESOURCE_AUDIO_CAPTURE in sensitive -> "microphone"
-                                else -> "MIDI device"
+                        val requestedResources = req.resources.orEmpty()
+                        val wantsCamera = PermissionRequest.RESOURCE_VIDEO_CAPTURE in requestedResources
+                        val wantsMic = PermissionRequest.RESOURCE_AUDIO_CAPTURE in requestedResources
+                        val wantsMidi = PermissionRequest.RESOURCE_MIDI_SYSEX in requestedResources
+
+                        if (wantsCamera || wantsMic) {
+                            post {
+                                pendingPermissionRequest?.let { old ->
+                                    if (old !== req) runCatching { old.deny() }
+                                }
+                                pendingPermissionRequest = req
                             }
+                        } else if (wantsMidi) {
+                            runCatching { req.deny() }
                             viewModel.reportIntrusionAttempt(
                                 tabId = currentTab.id,
-                                reason = "Blocked $label access attempt"
+                                reason = "Blocked MIDI device access attempt"
                             )
                         } else {
-                            req.grant(req.resources)
+                            runCatching { req.grant(requestedResources) }
+                        }
+                    }
+
+                    override fun onPermissionRequestCanceled(request: PermissionRequest?) {
+                        if (request != null && pendingPermissionRequest === request) {
+                            post { pendingPermissionRequest = null }
                         }
                     }
 
@@ -395,4 +484,100 @@ fun BrowserWebViewContainer(
             }
         }
     )
+
+    val activeRequest = pendingPermissionRequest
+    if (activeRequest != null) {
+        val originHost = UrlSafetyHelper.extractDisplayHost(
+            activeRequest.origin?.toString().orEmpty().ifBlank { tab.url }
+        ).ifBlank { "This website" }
+        val wantsCamera = PermissionRequest.RESOURCE_VIDEO_CAPTURE in activeRequest.resources
+        val wantsMic = PermissionRequest.RESOURCE_AUDIO_CAPTURE in activeRequest.resources
+        val permissionLabel = when {
+            wantsCamera && wantsMic -> "camera and microphone"
+            wantsCamera -> "camera"
+            else -> "microphone"
+        }
+
+        AlertDialog(
+            onDismissRequest = {
+                pendingPermissionRequest = null
+                runCatching { activeRequest.deny() }
+            },
+            icon = {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (wantsCamera) {
+                        Icon(
+                            imageVector = Icons.Rounded.Videocam,
+                            contentDescription = "Camera",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
+                    if (wantsMic) {
+                        Icon(
+                            imageVector = Icons.Rounded.Mic,
+                            contentDescription = "Microphone",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
+                }
+            },
+            title = { Text("Allow $originHost?") },
+            text = {
+                Text(
+                    "$originHost wants to use your $permissionLabel. Only allow websites you trust."
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val runtimeNeeded = buildList {
+                            if (wantsCamera && ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.CAMERA
+                                ) != PackageManager.PERMISSION_GRANTED
+                            ) {
+                                add(Manifest.permission.CAMERA)
+                            }
+                            if (wantsMic && ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.RECORD_AUDIO
+                                ) != PackageManager.PERMISSION_GRANTED
+                            ) {
+                                add(Manifest.permission.RECORD_AUDIO)
+                            }
+                        }
+                        if (runtimeNeeded.isEmpty()) {
+                            pendingPermissionRequest = null
+                            grantRequestedResources(activeRequest, emptyMap())
+                        } else {
+                            mediaPermissionLauncher.launch(runtimeNeeded.toTypedArray())
+                        }
+                    },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("site_permission_allow_button")
+                ) {
+                    Text("Allow")
+                }
+            },
+            dismissButton = {
+                OutlinedButton(
+                    onClick = {
+                        pendingPermissionRequest = null
+                        runCatching { activeRequest.deny() }
+                    },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("site_permission_deny_button")
+                ) {
+                    Text("Deny")
+                }
+            }
+        )
+    }
 }

@@ -173,6 +173,7 @@ class AdBlockerEngine {
         "cdn.heapanalytics.com",
         "dsum-sec.casalemedia.com",
         "sync.mathtag.com",
+        "colossusssp.com",
         "tags.tiqcdn.com",
         "geolocation.onetrust.com",
         "cdn.cookielaw.org"

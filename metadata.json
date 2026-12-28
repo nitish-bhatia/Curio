@@ -1,6 +1,6 @@
 {
-  "name": "Curio",
-  "description": "Fast, private Chromium-based web browser with built-in ad blocking, tabs, night mode, Chrome theme support, Safe Browsing protection, and bookmark widgets.",
+  "name": "Curio Web Browser",
+  "description": "Open-source, non-commercial web browser built in Michigan with research focused on security, safety, and digital wellness.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

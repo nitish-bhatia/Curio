@@ -8,9 +8,12 @@ import com.example.data.local.DownloadEntity
 import com.example.data.local.HistoryEntity
 import com.example.data.local.NetWaveDatabase
 import com.example.data.local.TabEntity
+import com.example.data.local.defaultQuickStartBookmarks
 import com.example.data.local.seedInitialData
+import com.example.data.preferences.SettingsRepository
 import com.example.widget.NetWaveBookmarkWidgetProvider
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 
 class BrowserRepository(
     private val context: Context,
@@ -26,6 +29,24 @@ class BrowserRepository(
 
     suspend fun ensureSeeded() {
         seedInitialData(database)
+        val prefs = context.getSharedPreferences("curio_seed_prefs", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean("quick_start_links_v1", false)) {
+            val existingHosts = database.bookmarkDao().observeAll().first()
+                .map { SettingsRepository.normalizeExceptionHost(it.url) }
+                .toSet()
+            var addedAny = false
+            defaultQuickStartBookmarks.forEach { item ->
+                val host = SettingsRepository.normalizeExceptionHost(item.url)
+                if (host.isNotBlank() && host !in existingHosts) {
+                    database.bookmarkDao().insert(item)
+                    addedAny = true
+                }
+            }
+            prefs.edit().putBoolean("quick_start_links_v1", true).apply()
+            if (addedAny) {
+                NetWaveBookmarkWidgetProvider.refreshAllWidgets(context)
+            }
+        }
     }
 
     suspend fun findBookmarkByUrl(url: String): BookmarkEntity? = database.bookmarkDao().findByUrl(url)

@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Curio"
+rootProject.name = "Curio Web Browser"
 
 include(":app")

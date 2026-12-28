@@ -60,53 +60,47 @@ abstract class NetWaveDatabase : RoomDatabase() {
     }
 }
 
+val defaultQuickStartBookmarks: List<BookmarkEntity> = listOf(
+    BookmarkEntity(
+        title = "Google",
+        url = "https://www.google.com",
+        folder = "Quick Start",
+        accentHex = 0xFF4285F4,
+        showInWidget = true
+    ),
+    BookmarkEntity(
+        title = "YouTube",
+        url = "https://www.youtube.com",
+        folder = "Quick Start",
+        accentHex = 0xFFDC2626,
+        showInWidget = true
+    ),
+    BookmarkEntity(
+        title = "Facebook",
+        url = "https://www.facebook.com",
+        folder = "Quick Start",
+        accentHex = 0xFF1877F2,
+        showInWidget = true
+    ),
+    BookmarkEntity(
+        title = "Instagram",
+        url = "https://www.instagram.com",
+        folder = "Quick Start",
+        accentHex = 0xFFE1306C,
+        showInWidget = true
+    ),
+    BookmarkEntity(
+        title = "ChatGPT",
+        url = "https://chatgpt.com",
+        folder = "Quick Start",
+        accentHex = 0xFF10A37F,
+        showInWidget = true
+    )
+)
+
 suspend fun seedInitialData(database: NetWaveDatabase) {
     if (database.bookmarkDao().count() == 0) {
-        val defaults = listOf(
-            BookmarkEntity(
-                title = "Wikipedia",
-                url = "https://www.wikipedia.org",
-                folder = "Knowledge",
-                accentHex = 0xFF334155,
-                showInWidget = true
-            ),
-            BookmarkEntity(
-                title = "GitHub",
-                url = "https://github.com",
-                folder = "Developer",
-                accentHex = 0xFF1E293B,
-                showInWidget = true
-            ),
-            BookmarkEntity(
-                title = "MDN Web Docs",
-                url = "https://developer.mozilla.org",
-                folder = "Developer",
-                accentHex = 0xFF0284C7,
-                showInWidget = true
-            ),
-            BookmarkEntity(
-                title = "Chromium",
-                url = "https://www.chromium.org",
-                folder = "Developer",
-                accentHex = 0xFF2563EB,
-                showInWidget = true
-            ),
-            BookmarkEntity(
-                title = "DuckDuckGo",
-                url = "https://duckduckgo.com",
-                folder = "Search",
-                accentHex = 0xFFEA580C,
-                showInWidget = false
-            ),
-            BookmarkEntity(
-                title = "Archive.org",
-                url = "https://archive.org",
-                folder = "Knowledge",
-                accentHex = 0xFF0F766E,
-                showInWidget = false
-            )
-        )
-        defaults.forEach { database.bookmarkDao().insert(it) }
+        defaultQuickStartBookmarks.forEach { database.bookmarkDao().insert(it) }
     }
 
     database.chromeThemeDao().upsertAll(DefaultChromeThemes.all)

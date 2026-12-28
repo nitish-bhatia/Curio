@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Curio</string>
+    <string name="app_name">Curio Web Browser</string>
     <string name="omnibox_placeholder">Search or type URL</string>
     <string name="new_tab_title">New tab</string>
     <string name="incognito_tab_title">Incognito tab</string>
