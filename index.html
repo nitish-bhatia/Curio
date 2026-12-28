@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curio Web Browser — Private, Safe &amp; Wellness-Focused</title>
+  <meta name="description" content="Curio Web Browser is an open-source, non-commercial Android browser built in Michigan with research focused on online security, safety, and digital wellness." />
+  <style>
+    :root {
+      --bg: #070b16;
+      --bg-elevated: #0d1527;
+      --card: #111c33;
+      --card-hover: #162440;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --blue: #1d74c8;
+      --green: #34d399;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --amber: #fbbf24;
+      --radius: 18px;
+      --max: 1120px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(ellipse 90% 50% at 50% -10%, rgba(29, 116, 200, 0.28), transparent 60%),
+        radial-gradient(ellipse 60% 40% at 90% 15%, rgba(56, 189, 248, 0.14), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(7, 11, 22, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 40px;
+      text-align: center;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #bae6fd;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0 auto 14px;
+      max-width: 780px;
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+
+    .gradient-text {
+      background: linear-gradient(120deg, #ffffff 25%, #7dd3fc 65%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      margin: 0 auto 28px;
+      max-width: 680px;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.15rem);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 22px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.96rem;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #1d74c8);
+      color: #ffffff;
+      box-shadow: 0 10px 28px rgba(14, 165, 233, 0.25);
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--card-hover);
+      border-color: rgba(125, 211, 252, 0.45);
+    }
+
+    .banner-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    }
+
+    .banner-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Sections */
+    section {
+      padding: 58px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 36px;
+    }
+
+    .section-head .eyebrow {
+      display: inline-block;
+      color: var(--cyan);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    /* Feature Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      background: var(--card-hover);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    /* Color accents */
+    .ic-green { background: rgba(52, 211, 153, 0.14); color: var(--green); }
+    .ic-cyan { background: rgba(56, 189, 248, 0.14); color: var(--cyan); }
+    .ic-violet { background: rgba(167, 139, 250, 0.16); color: var(--violet); }
+    .ic-amber { background: rgba(251, 191, 36, 0.15); color: var(--amber); }
+    .ic-rose { background: rgba(251, 113, 133, 0.15); color: var(--rose); }
+    .ic-blue { background: rgba(29, 116, 200, 0.22); color: #7dd3fc; }
+
+    /* Screenshots */
+    .shots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .shot {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .shot:hover {
+      transform: translateY(-3px);
+      border-color: rgba(125, 211, 252, 0.4);
+    }
+
+    .shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .shot-cap {
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Themes bar */
+    .themes-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    .theme-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* Mission panel */
+    .mission {
+      background: linear-gradient(135deg, rgba(17, 28, 51, 0.95), rgba(13, 37, 68, 0.9));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 24px;
+      padding: 36px 28px;
+      text-align: center;
+    }
+
+    .mission h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.45rem, 2.6vw, 2rem);
+    }
+
+    .mission p {
+      margin: 0 auto 22px;
+      max-width: 680px;
+      color: #cbd5e1;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px 34px;
+      margin: 22px 0 28px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.35rem;
+      color: var(--cyan);
+    }
+
+    .stat span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 42px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-links a:hover {
+      color: var(--cyan);
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+      .hero {
+        padding-top: 38px;
+      }
+      section {
+        padding: 42px 0;
+      }
+      .mission {
+        padding: 28px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#top" class="brand">
+        <img src="app/src/main/res/drawable/curio_launcher_icon.png" alt="Curio Web Browser logo" />
+        <span>Curio Web Browser</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#themes">Themes</a>
+        <a href="play_store_assets/privacy_policy.html">Privacy</a>
+        <a href="https://github.com/nitish-bhatia/Curio" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="pill-row">
+          <span class="pill">Open Source</span>
+          <span class="pill">Non-Commercial</span>
+          <span class="pill">No Ads or Tracking</span>
+          <span class="pill">Built in Michigan</span>
+        </div>
+        <h1><span class="gradient-text">Curio Web Browser</span></h1>
+        <p>
+          An open-source, non-commercial Android browser built in Michigan with focused research on
+          online security, safety, and digital wellness. Browse calmly without commercial tracking,
+          clutter, or silent permissions.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/nitish-bhatia/Curio" target="_blank" rel="noopener">
+            View Source on GitHub
+          </a>
+          <a class="btn btn-secondary" href="#features">Explore All Features</a>
+          <a class="btn btn-secondary" href="play_store_assets/privacy_policy.html">Privacy Policy</a>
+        </div>
+        <div class="banner-wrap">
+          <img src="play_store_assets/feature_graphic_1024x500.png" alt="Curio Web Browser — Private, Safe, Built in Michigan" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Built for Security &amp; Wellness</span>
+          <h2>Everything you need for calmer, safer browsing</h2>
+          <p>Thoughtfully designed protection, memory awareness, and customization — all stored locally on your device.</p>
+        </div>
+
+        <div class="grid">
+          <article class="card">
+            <div class="icon-box ic-green" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Wave Shield Blocker</h3>
+            <p>Blocks ads, cross-site trackers, and intrusive popups out of the box, plus custom allow/block filter rules per domain.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-box ic-cyan" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3>Safe Browsing &amp; HTTPS-First</h3>
+            <p>Automatically upgrades HTTP links, warns on deceptive URLs, and cancels broken third-party pixel certificates silently so safe pages load cleanly.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-box ic-violet" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 15a4 4 0 0 0 7 0"/></svg>
+            </div>
+            <h3>Tim: Wellness &amp; Safety Companion</h3>
+            <p>Only alerts when it matters: active RAM over 500 MB, 50+ blocked trackers/ads, or every 10 short videos watched — with per-site mute exceptions.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-box ic-amber" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+            </div>
+            <h3>Live Memory &amp; Cache Cleaner</h3>
+            <p>Real-time active RAM readout right in the browser toolbar with one-tap cache and memory cleanup to keep tabs snappy.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-box ic-rose" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            </div>
+            <h3>Camera &amp; Mic Permission Prompts</h3>
+            <p>Sites can use your camera or microphone only after you explicitly tap Allow on both the in-app prompt and Android's runtime permission dialog.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-box ic-blue" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            </div>
+            <h3>Bookmark Widgets (6 / 12 / 18)</h3>
+            <p>Pin 6, 12, or 18 favorite sites to your home screen with larger, crisp favicons that open directly inside your first tab.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-box ic-cyan" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>Quick Start &amp; Import / Export</h3>
+            <p>Preloaded with Google, YouTube, Facebook, Instagram, and ChatGPT — plus full bookmark import and export so your links stay portable.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-box ic-violet" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </div>
+            <h3>Night Mode &amp; Desktop Mode</h3>
+            <p>Low-glare Night Mode with adjustable warm dimming that keeps video colors natural, plus reliable Desktop Mode and Incognito browsing.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-box ic-green" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/></svg>
+            </div>
+            <h3>Tabs, Search &amp; Adaptive Layout</h3>
+            <p>Pick Top or Bottom address bar, Tab Bar or Tab Switcher view, Find in Page, Undo closed tab, and responsive layouts across phones and tablets.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screenshots -->
+    <section id="screenshots">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">App Preview</span>
+          <h2>Designed for clarity at every glance</h2>
+          <p>A clean dark-first browsing experience with readable controls, clear permission prompts, and bold themes.</p>
+        </div>
+
+        <div class="shots-grid">
+          <figure class="shot" style="margin:0;">
+            <img src="play_store_assets/screenshot_1_home.png" alt="Browse Calmly and Privately — Curio New Tab screen" loading="lazy" />
+            <figcaption class="shot-cap">Quick Start &amp; Private New Tab</figcaption>
+          </figure>
+          <figure class="shot" style="margin:0;">
+            <img src="play_store_assets/screenshot_2_privacy.png" alt="Block Ads and Stay Safe — Wave Shield and permissions" loading="lazy" />
+            <figcaption class="shot-cap">Wave Shield &amp; Camera / Mic Prompts</figcaption>
+          </figure>
+          <figure class="shot" style="margin:0;">
+            <img src="play_store_assets/screenshot_3_tim.png" alt="Smart Wellness Alerts — Tim companion alerts" loading="lazy" />
+            <figcaption class="shot-cap">Tim Wellness Alerts &amp; Site Exceptions</figcaption>
+          </figure>
+          <figure class="shot" style="margin:0;">
+            <img src="play_store_assets/screenshot_4_themes_widgets.png" alt="Themes and Big Widgets showcase" loading="lazy" />
+            <figcaption class="shot-cap">Themes &amp; Larger Bookmark Widgets</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Themes -->
+    <section id="themes">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Personalization</span>
+          <h2>Built-in themes + Chrome theme import</h2>
+          <p>Switch moods with custom wallpaper themes or import any Chrome <code>manifest.json</code> palette.</p>
+        </div>
+
+        <div class="themes-wrap">
+          <span class="theme-chip"><span class="swatch" style="background:#b91c1c;"></span>Romance</span>
+          <span class="theme-chip"><span class="swatch" style="background:#1d74c8;"></span>Sky</span>
+          <span class="theme-chip"><span class="swatch" style="background:#b8dbe9;"></span>Serenity</span>
+          <span class="theme-chip"><span class="swatch" style="background:#313c4b;"></span>Slate</span>
+          <span class="theme-chip"><span class="swatch" style="background:#0284c7;"></span>Summer</span>
+          <span class="theme-chip"><span class="swatch" style="background:#d97706;"></span>Fall</span>
+          <span class="theme-chip"><span class="swatch" style="background:#7dd3fc;"></span>Winter</span>
+          <span class="theme-chip"><span class="swatch" style="background:#db2777;"></span>Spring</span>
+          <span class="theme-chip"><span class="swatch" style="background:#22d3ee;"></span>Ocean Wave</span>
+          <span class="theme-chip"><span class="swatch" style="background:#2dd4bf;"></span>Night Aurora</span>
+          <span class="theme-chip"><span class="swatch" style="background:#c86d44;"></span>Warm Dune</span>
+          <span class="theme-chip"><span class="swatch" style="background:#34d399;"></span>Emerald Canopy</span>
+          <span class="theme-chip"><span class="swatch" style="background:#2563eb;"></span>Cobalt Light</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mission / Privacy -->
+    <section id="privacy">
+      <div class="container">
+        <div class="mission">
+          <h2>Open Source. Non-Commercial. Built in Michigan.</h2>
+          <p>
+            Curio Web Browser was created through independent research on online security, safety, and
+            digital wellness. All bookmarks, history, themes, and alert exceptions remain locally on
+            your device — with no developer-run tracking servers, no ad SDKs, and no Advertising ID.
+          </p>
+          <div class="stats">
+            <div class="stat"><strong>0</strong><span>Ad / Analytics SDKs</span></div>
+            <div class="stat"><strong>No AD_ID</strong><span>Advertising ID Used</span></div>
+            <div class="stat"><strong>13+</strong><span>Built-In Themes</span></div>
+            <div class="stat"><strong>v9.0</strong><span>Current Release</span></div>
+          </div>
+          <div class="cta-row" style="margin-bottom:0;">
+            <a class="btn btn-primary" href="play_store_assets/privacy_policy.html">Read Privacy Policy</a>
+            <a class="btn btn-secondary" href="mailto:support.foreveryone@gmail.com">Contact Support</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>&copy; 2026 ForEveryone Apps &middot; Curio Web Browser &middot; Built in Michigan</div>
+      <div class="footer-links">
+        <a href="https://github.com/nitish-bhatia/Curio" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="play_store_assets/privacy_policy.html">Privacy Policy</a>
+        <a href="mailto:support.foreveryone@gmail.com">support.foreveryone@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
